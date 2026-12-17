@@ -1,6 +1,8 @@
 """참가자명단_백업.xlsx 를 복사해 참가자명단.xlsx 로 꾸민다 (백업 원본은 그대로 둠).
 - 머리글: 굵게, 남색 배경, 흰 글자
+- 모든 셀 가운데 정렬
 - 열 너비: 내용에 맞게
+- 명단: 학과 → 학년 → 이름 오름차순 정렬
 - 첫 행 고정
 - '학과별 인원' 시트에 막대 차트
 """
@@ -8,7 +10,7 @@ from collections import Counter
 from pathlib import Path
 from openpyxl import load_workbook
 from openpyxl.chart import BarChart, Reference
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
 
 BASE = Path(__file__).parent
 SRC = BASE / "참가자명단_백업.xlsx"
@@ -16,6 +18,7 @@ OUT = BASE / "참가자명단.xlsx"
 
 HEAD_FONT = Font(bold=True, color="FFFFFF")
 HEAD_FILL = PatternFill("solid", fgColor="1F3864")  # 남색
+CENTER = Alignment(horizontal="center", vertical="center")
 
 
 def text_width(v):
@@ -29,11 +32,26 @@ def style(ws):
         c.fill = HEAD_FILL
     for col in ws.columns:
         ws.column_dimensions[col[0].column_letter].width = max(text_width(c.value) for c in col) + 3
+    for row in ws.iter_rows():
+        for c in row:
+            c.alignment = CENTER
     ws.freeze_panes = "A2"
 
 
 wb = load_workbook(SRC)
 ws = wb["명단"]
+
+# 학과 → 학년 → 이름 오름차순 ('미기재' 등 숫자가 아닌 학년은 맨 뒤)
+head = [c.value for c in ws[1]]
+di, gi, ni = head.index("학과"), head.index("학년"), head.index("이름")
+rows = sorted(
+    ws.iter_rows(min_row=2, values_only=True),
+    key=lambda r: (str(r[di] or ""), (0, r[gi]) if isinstance(r[gi], (int, float)) else (1, 0), str(r[ni] or "")),
+)
+for i, r in enumerate(rows, start=2):
+    for j, v in enumerate(r, start=1):
+        ws.cell(i, j, v)
+
 style(ws)
 
 # 학과별 인원 (많은 순)
