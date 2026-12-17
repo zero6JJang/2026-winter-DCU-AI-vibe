@@ -1,0 +1,19 @@
+# 개인정보(이름·연락처)가 들어 있는 명단과 결과 문서는 올리지 않는다
+*.xlsx
+*.docx
+*.pdf
+*.hwp
+*.hwpx
+*.csv
+output/
+**/output/
+요약.md
+*_요약.md
+
+# 단, 빈 템플릿은 올린다
+!**/templates/*.docx
+
+# 파이썬 / 로그
+__pycache__/
+*.pyc
+*.log
