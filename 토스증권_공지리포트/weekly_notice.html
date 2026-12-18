@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>토스증권 공지 리포트</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--text:#191f28;--sub:#6b7684;--line:#e5e8eb;--accent:#3182f6;--accent-soft:#e8f3ff;--warn:#f04452;--warn-soft:#ffeeee;--gray-soft:#f2f4f6}
+@media (prefers-color-scheme:dark){:root{--bg:#101215;--card:#1b1e23;--text:#e9ecef;--sub:#9aa4b0;--line:#2c3036;--accent:#4c9aff;--accent-soft:#1a2b45;--warn:#ff6b76;--warn-soft:#3a1d21;--gray-soft:#24282e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 20px 64px}
+header h1{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}
+header p{margin:0;color:var(--sub);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.stat{background:var(--card);border-radius:16px;padding:18px 20px}
+.stat b{display:block;font-size:26px;letter-spacing:-.02em}
+.stat span{color:var(--sub);font-size:13px}
+.panel{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.bar label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--sub);font-weight:600}
+.bar .grow{flex:1;min-width:220px}
+input,select{font:inherit;color:var(--text);background:var(--gray-soft);border:1px solid transparent;border-radius:10px;padding:10px 12px;outline:none;transition:border-color .15s,background .15s}
+input:focus,select:focus{border-color:var(--accent);background:var(--card)}
+#count{margin:4px 2px 12px;color:var(--sub);font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--sub);font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--gray-soft)}
+tbody tr:last-child td{border-bottom:0}
+td.date{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{color:var(--text);text-decoration:none;font-weight:600}
+td a:hover{color:var(--accent);text-decoration:underline}
+td.sum{color:var(--sub);font-size:14px}
+.badge{display:inline-block;white-space:nowrap;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.badge.soon{background:var(--warn-soft);color:var(--warn)}
+.badge.open{background:var(--accent-soft);color:var(--accent)}
+.badge.past{background:var(--gray-soft);color:var(--sub);text-decoration:line-through}
+.badge.none{color:var(--sub);font-weight:400;padding-left:0}
+.badge.seen{background:var(--gray-soft);color:var(--sub);margin-left:6px;vertical-align:1px}
+tr.viewed a{color:var(--sub);font-weight:500}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.print-btn{margin-left:auto;font:inherit;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.print-only{display:none}
+@page{size:A4;margin:14mm 12mm 16mm}
+@media print{
+  :root{--bg:#fff;--card:#fff;--text:#000;--sub:#444;--line:#bbb}
+  body{font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:none;padding:0}
+  .bar,#count,.print-btn,.badge.seen{display:none}
+  .print-only{display:block}
+  header{border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:10px}
+  header h1{font-size:18pt}
+  .stats{gap:0;margin:0 0 10px;border:1px solid var(--line)}
+  .stat{border-radius:0;padding:6px 10px;border-right:1px solid var(--line)}.stat:last-child{border-right:0}
+  .stat b{font-size:14pt}
+  .panel{padding:0;box-shadow:none;border-radius:0}
+  table{font-size:9.5pt}
+  thead{display:table-header-group}
+  tr{break-inside:avoid}
+  th{color:#000;background:#eee;border:1px solid var(--line);padding:5px 6px}
+  td,td.sum,tbody tr:last-child td{border:1px solid var(--line);padding:5px 6px;font-size:9.5pt}
+  td.date{width:68pt}
+  td a{color:#000;font-weight:600}
+  tr.viewed a{color:#000;font-weight:600}
+  tbody tr:hover{background:none}
+  .badge{padding:0;border-radius:0;background:none!important;font-weight:600}
+  .badge.soon{color:#c00}.badge.open{color:#000}.badge.past{color:#777}
+  .print-note{margin-top:8px;color:var(--sub);font-size:8.5pt}
+}
+@media screen and (max-width:720px){  /* screen 한정: A4 인쇄 폭(약 700px)에서 모바일 레이아웃이 켜지지 않게 */
+  .stats{grid-template-columns:1fr 1fr 1fr}.stat{padding:14px}.stat b{font-size:20px}
+  thead{display:none}table,tbody,tr,td{display:block}
+  tr{padding:12px 4px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 8px}
+}
+</style></head><body><div class="wrap">
+<header>
+  <h1>토스증권 공지 리포트</h1>
+  <p>2026-12-18 기준 · 출처 corp.tossinvest.com/notice (서비스 안내) · 고정 공지 제외</p>
+</header>
+<section class="stats" aria-label="요약">
+  <div class="stat"><b id="s-total"></b><span>전체 공지</span></div>
+  <div class="stat"><b id="s-week"></b><span>최근 7일 게시</span></div>
+  <div class="stat"><b id="s-open"></b><span>남은 마감</span></div>
+</section>
+<section class="panel">
+  <div class="bar">
+    <label class="grow">검색<input id="q" type="search" placeholder="제목이나 요약으로 검색 (예: 해외주식)"></label>
+    <label>마감일<select id="dl"><option value="">전체</option><option value="open">남은 마감</option><option value="y">마감 있음</option><option value="n">마감 없음</option></select></label>
+    <label>게시 기간<select id="period"><option value="">전체</option><option value="7">최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option></select></label>
+    <button class="print-btn" type="button" onclick="print()">인쇄 / PDF</button>
+  </div>
+  <p id="print-filter" class="print-only print-note"></p>
+  <p id="count" aria-live="polite"></p>
+  <table><thead><tr><th>게시일</th><th>제목</th><th>마감일</th><th>요약</th></tr></thead><tbody id="rows"></tbody></table>
+</section>
+</div>
+<script>
+const DATA = [{"date": "2026-12-09", "title": "2026년도 귀속 해외주식 양도소득세 최종 매매일 및 절세 매매 관련 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26914&category=52", "deadline": "2026.12.30 오전 9:50", "summary": "2026년도 해외주식 양도소득세 연말 절세 매매와 관련하여 아래와 같이 안내드립니다."}, {"date": "2026-12-05", "title": "토스증권 연금저축계좌 1% 지원 이벤트 조기 종료 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26728&category=52", "deadline": "2026.12.06 23:59", "summary": "예상보다 많은 고객님께서 참여해주셔서, 이벤트를 예정보다 일찍 종료하게 되었습니다."}, {"date": "2026-12-01", "title": "미국 정규거래소 23시간 거래 시행에 따른 데이마켓 변경 안내 (2026-12-07~)", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26488&category=52", "deadline": "없음", "summary": "미국 정규거래소(나스닥, 뉴욕증권거래소 등)가 23시간 거래를 시행하며 2026년 12월 7일(월)부터 변경되는 사항을 아래와 같이 안내드립니…"}, {"date": "2026-11-30", "title": "미국주식 자전거래 방지를 위한 주문 제한 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26478&category=52", "deadline": "없음", "summary": "2026년 12월 2일(수) 오전 10시부터 미국주식 자전거래(Wash Trade)를 방지하기 위해, 대기 중인 내 반대 방향 주문과 체결될 …"}, {"date": "2026-11-18", "title": "국내주식 조건주문 서비스 변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26212&category=52", "deadline": "없음", "summary": "2026년 11월 19일(목)부터 국내주식 조건주문을 애프터마켓에서도 이용할 수 있도록 서비스가 변경됩니다."}, {"date": "2026-11-16", "title": "대학수학능력시험일(11/19) 거래시간 및 담보부족 산정시간 임시변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=26134&category=52", "deadline": "없음", "summary": "대학수학능력시험 당일 주식거래 시간과 주식담보대출 담보평가시간이 다음과 같이 임시적으로 변경됩니다."}, {"date": "2026-10-26", "title": "서머타임 해제에 따른 해외상품 거래 시간 변경 안내 (2026년 11월 2일부터 적용)", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=25028&category=52", "deadline": "없음", "summary": "2026년 11월 2일(월), 미국 서머타임이 해제됨에 따라 해외상품의 거래 시간이 변경됩니다."}, {"date": "2026-10-02", "title": "원화 이자(예탁금이용료)율 변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=25026&category=52", "deadline": "없음", "summary": "2026년 10월 12일부터 원화예탁금에 대해서 이자(예탁금이용료)율을 아래와 같이 변경하오니 이용에 참고하여 주시기 바랍니다."}, {"date": "2026-09-28", "title": "미국주식 데이마켓 시세 제공방식 변경 안내 (2026-09-30~)", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=24910&category=52", "deadline": "없음", "summary": "2026년 9월 30일부터 데이마켓 시간 동안 제공되는 실시간 시세가 *통합시세로 변경됩니다."}, {"date": "2026-09-11", "title": "[해외주식] 데이마켓 시세 제공 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=24606&category=52", "deadline": "없음", "summary": "2026년 9월 11일(금)부터 데이마켓 시간 동안 보이지 않던 종목의 실시간 시세(차트, 호가)를 다시 확인할 수 있습니다."}, {"date": "2026-09-07", "title": "거래소 제도 개편 및 최선집행기준 개정 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=24494&category=52", "deadline": "없음", "summary": "2026년 9월 14일(월)부터 거래소 제도 개편에 따라 당사의 최선집행기준 설명서가 개정되어 안내 드립니다."}, {"date": "2026-08-31", "title": "미국주식 시세 공급원 변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=24500&category=52", "deadline": "없음", "summary": "2026년 8월 17일부터 미국주식 시세 공급원이 나스닥 거래소(Nasdaq Basic)에서 뉴욕거래소(Nyse BQT) 시세로 변경되었음을 …"}, {"date": "2026-08-13", "title": "국내/해외 상장 단일종목 레버리지 상품 모의거래 이수 의무화 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23890&category=52", "deadline": "2026.08.18", "summary": "2026년 8월 19일(수)부터 국내/해외 상장 단일종목 레버리지 상품을 처음 거래하시는 투자자는 한국거래소 모의거래를 이수하셔야 합니다."}, {"date": "2026-08-11", "title": "넥스트레이드(NXT) 프리마켓 상·하한가 주문 한시적 금지 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23818&category=52", "deadline": "없음", "summary": "넥스트레이드(NXT) 정책 변경에 따라 프리마켓에서의 상·하한가 주문이 한시적으로 금지되어 안내드립니다."}, {"date": "2026-08-11", "title": "해외채권 휴일 이자 지급 시행 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23798&category=52", "deadline": "없음", "summary": "다음주 월요일(8/17)부터 휴일에도 해외채권의 이자 지급을 시행하여 안내해 드립니다."}, {"date": "2026-08-03", "title": "[해외주식] 옵션배당 기본 지급 방식 변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23594&category=52", "deadline": "없음", "summary": "해외주식 옵션배당 기본 지급방식 변경에 따라, 2026년 8월 4일부터 기본 지급방식이 현금으로 변경될 예정임을 안내드립니다."}, {"date": "2026-07-28", "title": "iOS 최소 지원 사양 변경", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23332&category=52", "deadline": "없음", "summary": "아래와 같이 사용 중인 OS의 버전이 iOS 18 미만일 경우 2026년 9월 1일부터 최신 버전 업데이트가 제한되며, 현재 사용 중인 토스 …"}, {"date": "2026-07-28", "title": "단일종목 레버리지 ETP 투자 요건 강화 안내 (2026-07-31~)", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23336&category=52", "deadline": "없음", "summary": "단일종목 레버리지 ETP 투자자 보호 강화를 위해, 매수 시 적용되는 요건 기준이 아래와 같이 변경됩니다."}, {"date": "2026-07-27", "title": "국내시장복귀계좌(RIA) 양도소득 공제율 변경 안내", "url": "https://corp.tossinvest.com/ko/post?type=notice&id=23316&category=52", "deadline": "없음", "summary": "「조세특례제한법」 제91조의 26에 따라, 국내시장복귀계좌(RIA)를 통한 해외주식 양도소득 공제율이 매도 시점에 따라 아래와 같이 단계적으로…"}];
+const TODAY = new Date("2026-12-18");
+const DAY = 864e5;
+const $ = id => document.getElementById(id);
+// 본 공지 기록: 이 브라우저의 localStorage에 {링크: 본 시각} 저장, 30일 지나면 '최근 본' 표시 안 함
+const SEEN_KEY = "tossNoticeSeen";
+const seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
+const seenAt = n => (Date.now() - (seen[n.url] || 0)) < 30 * DAY ? new Date(seen[n.url]) : null;
+function markSeen(n) { seen[n.url] = Date.now(); localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); render(); }
+// 마감까지 남은 일수 (마감 없으면 null)
+const left = n => n.deadline === "없음" ? null : (new Date(n.deadline.slice(0, 10).replaceAll(".", "-")) - TODAY) / DAY;
+function badge(n) {
+  const d = left(n), b = document.createElement("span");
+  b.className = "badge " + (d === null ? "none" : d < 0 ? "past" : d <= 7 ? "soon" : "open");
+  b.textContent = d === null ? "—" : d < 0 ? n.deadline : `${n.deadline} · D-${Math.round(d)}`;
+  if (d === null) b.setAttribute("aria-label", "마감 없음");
+  return b;
+}
+function render() {
+  const q = $("q").value.trim().toLowerCase(), dl = $("dl").value, days = +$("period").value;
+  const rows = DATA.filter(n => {
+    const d = left(n);
+    return (!q || (n.title + " " + n.summary).toLowerCase().includes(q)) &&
+      (!dl || (dl === "open" ? d !== null && d >= 0 : (dl === "y") === (d !== null))) &&
+      (!days || (TODAY - new Date(n.date)) / DAY <= days);
+  });
+  $("rows").replaceChildren(...rows.map(n => {
+    const tr = document.createElement("tr");
+    const a = Object.assign(document.createElement("a"), {href: n.url, target: "_blank", rel: "noopener", textContent: n.title});
+    a.addEventListener("click", () => markSeen(n));
+    a.addEventListener("auxclick", e => e.button === 1 && markSeen(n));  // 휠 클릭으로 연 경우
+    const title = document.createElement("span"); title.append(a);
+    const at = seenAt(n);
+    if (at) {
+      tr.className = "viewed";
+      title.append(Object.assign(document.createElement("span"), {className: "badge seen", textContent: `최근 본 · ${at.getMonth() + 1}/${at.getDate()}`}));
+    }
+    [["date", n.date.replaceAll("-", ".")], ["", title], ["", badge(n)], ["sum", n.summary]].forEach(([cls, v]) => {
+      const td = tr.insertCell(); td.className = cls;
+      typeof v === "string" ? td.textContent = v : td.append(v);
+    });
+    return tr;
+  }));
+  if (!rows.length) $("rows").innerHTML = '<tr><td class="empty" colspan="4">조건에 맞는 공지가 없어요</td></tr>';
+  $("count").textContent = `${rows.length}건 표시 · 전체 ${DATA.length}건`;
+  // 인쇄물에 어떤 조건으로 뽑았는지 남김
+  const sel = id => $(id).selectedOptions[0].text;
+  $("print-filter").textContent = `인쇄 조건: 검색 ${$("q").value ? `"${$("q").value}"` : "없음"} · 마감일 ${sel("dl")} · 게시 기간 ${sel("period")} · ${rows.length}건 / 전체 ${DATA.length}건`;
+}
+$("s-total").textContent = DATA.length;
+$("s-week").textContent = DATA.filter(n => (TODAY - new Date(n.date)) / DAY <= 7).length;
+$("s-open").textContent = DATA.filter(n => (left(n) ?? -1) >= 0).length;
+["q", "dl", "period"].forEach(id => $(id).addEventListener("input", render));
+render();
+</script></body></html>
